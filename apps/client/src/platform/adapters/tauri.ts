@@ -489,17 +489,22 @@ export const scheduleLocalNotification = async (
   }
 }
 
-/** 查询系统当前 pending 通知列表（含 id 与触发时刻） */
-export const getPendingLocalNotifications = async (): Promise<PendingLocalNotificationInfo[]> => {
+/** 返回 null 表示队列不可读；空数组表示查询成功但没有待触发通知。 */
+export const readPendingLocalNotifications = async (): Promise<PendingLocalNotificationInfo[] | null> => {
   try {
-    const items = await invokeNative<PendingLocalNotificationInfo[]>(
-      'get_pending_local_notifications_native'
-    )
-    return Array.isArray(items) ? items : []
+    // iOS 原生查询返回 id/title/body，不含 Rust 插件 DTO 要求的 schedule。
+    const items = isIOSLike()
+      ? await (await import('@tauri-apps/plugin-notification')).pending()
+      : await invokeNative<PendingLocalNotificationInfo[]>('get_pending_local_notifications_native')
+    return Array.isArray(items) && items.every((item) => Number.isInteger(item?.id)) ? items : null
   } catch {
-    return []
+    return null
   }
 }
+
+/** 保持只读展示接口的空列表降级行为。 */
+export const getPendingLocalNotifications = async (): Promise<PendingLocalNotificationInfo[]> =>
+  (await readPendingLocalNotifications()) ?? []
 
 /** 取消指定 id 的系统 pending 通知（只应由台账持有者调用，避免误删其他用途通知） */
 export const cancelLocalNotifications = async (ids: number[]): Promise<boolean> => {
