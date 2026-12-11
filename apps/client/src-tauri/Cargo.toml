@@ -28,6 +28,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2.6", features = [] }
 
 [dependencies]
+hbut-domain = { path = "crates/hbut-domain" }
 tauri = { version = "2.11", features = ["unstable"] }
 tauri-plugin-fs = "2.5"
 tauri-plugin-shell = "2.3"
@@ -138,10 +139,8 @@ tempfile = "3"
 # 不进入发布依赖图（[dependencies] 中 qrcode 仍为 optional，仅 mobile-full 启用）。
 qrcode = "0.14"
 
-# 自研插件 workspace（#611：tauri-plugin-hbut-background 移动后台插件骨架）。
-# 后续自研插件统一追加到 members；release profile 与 lint 配置随 workspace 根生效。
 [workspace]
-members = ["plugins/tauri-plugin-hbut-background"]
+members = ["crates/hbut-domain", "plugins/tauri-plugin-hbut-background"]
 resolver = "2"
 
 [lints.clippy]

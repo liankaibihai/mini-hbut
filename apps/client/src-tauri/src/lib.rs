@@ -16,7 +16,6 @@ pub mod db;
 pub mod debug_bridge;
 // #809：Windows dev 深链注册守卫（dev 不再劫持 HKCU minihbut 协议关联）。
 pub mod deep_link_register;
-pub mod domain;
 pub mod grade;
 pub mod http_client;
 #[cfg(feature = "bridge")]
@@ -38,6 +37,7 @@ pub mod utils;
 pub use domain::academic::{CalendarEvent, Classroom, Exam, Ranking, ScheduleCourse};
 pub use domain::auth::{IdentityRole, LoginPageInfo, UserInfo};
 pub use grade::domain::Grade;
+pub use hbut_domain as domain;
 
 use app_state::AppState;
 use commands::{

@@ -2619,6 +2619,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hbut-domain"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "hbut-helper"
 version = "1.4.15"
 dependencies = [
@@ -2631,6 +2639,7 @@ dependencies = [
  "dashmap",
  "ed25519-dalek",
  "futures",
+ "hbut-domain",
  "html-escape",
  "image",
  "jni",
