@@ -19,6 +19,7 @@ use crate::credential_store;
 use crate::db;
 use crate::http_client::HbutClient;
 use crate::modules;
+use crate::runtime_log::ScopedTimer;
 use crate::transport::tauri::common::{
     spawn_chaoxing_sso_warmup, spawn_electricity_session_warmup,
 };
@@ -559,7 +560,10 @@ async fn finalize_chaoxing_login(
 
     // 快路径（~0.1s）：先从学习通主站 accountManage 解析已绑定的学号与姓名，
     // 即使学校超星教务入口 502/超时也能秒级确定身份。
-    let account_profile = match client.fetch_chaoxing_account_profile().await {
+    let profile_timer = ScopedTimer::start("ChaoxingLogin", "查询学习通绑定资料");
+    let profile_result = client.fetch_chaoxing_account_profile().await;
+    profile_timer.finish(Some(serde_json::json!({ "ok": profile_result.is_ok() })));
+    let account_profile = match profile_result {
         Ok(profile) => {
             debug.push(format!(
                 "account_manage_ok has_sid={} has_name={}",
@@ -575,9 +579,11 @@ async fn finalize_chaoxing_login(
     };
 
     // 登录收口时强制重新 xxtlogin 换票（单请求 12s 上限，502/超时立即早停并进入 60s 熔断，绝不拖死登录）。
+    let bridge_timer = ScopedTimer::start("ChaoxingLogin", "建立学校教务会话");
     let mut bridge_ready = client
         .ensure_chaoxing_academic_session_with_options(true)
         .await;
+    bridge_timer.finish(Some(serde_json::json!({ "ok": bridge_ready })));
     debug.push(format!("chaoxing_bridge_ready={}", bridge_ready));
 
     let passport_cookie = client
@@ -602,7 +608,10 @@ async fn finalize_chaoxing_login(
     // 仅当教务短票已就绪时才请求教务 xskp 补全院系/专业/班级；
     // 若教务桥接失败（如 502/超时），跳过无意义的教务页面拉取，避免重复撞墙与卡顿。
     let mut fetched_user = if bridge_ready {
-        client.fetch_user_info().await.ok()
+        let timer = ScopedTimer::start("ChaoxingLogin", "补全教务用户信息");
+        let result = client.fetch_user_info().await;
+        timer.finish(Some(serde_json::json!({ "ok": result.is_ok() })));
+        result.ok()
     } else {
         None
     };
@@ -626,7 +635,10 @@ async fn finalize_chaoxing_login(
         .and_then(|u| normalize_student_id_candidate(&u.student_id))
         .or(account_sid);
     if resolved_student_id.is_none() && bridge_ready {
-        if let Ok(profile_payload) = client.fetch_student_info().await {
+        let timer = ScopedTimer::start("ChaoxingLogin", "补查教务学籍卡");
+        let result = client.fetch_student_info().await;
+        timer.finish(Some(serde_json::json!({ "ok": result.is_ok() })));
+        if let Ok(profile_payload) = result {
             resolved_student_id = pick_student_id_from_info_payload(&profile_payload);
         }
     }
@@ -1392,7 +1404,9 @@ pub(crate) async fn chaoxing_password_login(
     account: String,
     password: String,
 ) -> Result<ChaoxingLoginResult, String> {
+    let lock_timer = ScopedTimer::start("ChaoxingLogin", "等待客户端可用");
     let mut client = state.client.write().await;
+    lock_timer.finish(None);
     chaoxing_password_login_with_client(&mut client, &account, &password).await
 }
 
