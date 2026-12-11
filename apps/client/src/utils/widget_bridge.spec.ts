@@ -223,18 +223,14 @@ describe('#759 afterScheduleRefresh 真实周优先', () => {
 
 const WIDGET_SEMESTER = '2026-2027-1'
 
-const todayIsoWeekday = () => {
-  const day = new Date().getDay()
-  return day === 0 ? 7 : day
-}
-
 const widgetCourse = (overrides: Record<string, unknown> = {}) => ({
   id: 'slot-a',
   name: '通信原理',
   teacher: '张老师',
   class_name: '通信2501-教学班',
   credit: '3.0',
-  weekday: todayIsoWeekday(),
+  // 下方固定时刻在学校所在的上海时区是周一。
+  weekday: 1,
   period: 1,
   djs: 2,
   weeks: [3],
