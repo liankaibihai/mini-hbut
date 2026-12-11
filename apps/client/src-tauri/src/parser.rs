@@ -11,7 +11,9 @@ use scraper::{Html, Selector};
 use serde_json::Value;
 use std::sync::LazyLock;
 
-use crate::{Classroom, Exam, Grade, Ranking, ScheduleCourse, UserInfo};
+use crate::domain::academic::{Classroom, Exam, Ranking, ScheduleCourse};
+use crate::domain::auth::UserInfo;
+use crate::grade::domain::Grade;
 
 static COURSE_LINK_TEXT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r">([^<]+)</a>").expect("有效的课程链接正则"));

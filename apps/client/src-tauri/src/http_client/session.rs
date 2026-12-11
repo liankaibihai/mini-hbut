@@ -829,7 +829,7 @@ impl HbutClient {
                     Some(identity) => Ok(UserInfo {
                         student_id: identity.account_id,
                         student_name: identity.name,
-                        role: crate::IdentityRole::Teacher,
+                        role: IdentityRole::Teacher,
                         ..Default::default()
                     }),
                     None => Err(err),
@@ -1371,7 +1371,7 @@ impl HbutClient {
         one_code_token: &str,
         refresh_token: &str,
         token_expires_at: &str,
-        role: crate::IdentityRole,
+        role: IdentityRole,
         v2_rows: &[crate::db::AuthCookieDomainRow],
     ) -> UserInfo {
         let sid = student_id.trim().to_string();
@@ -1573,12 +1573,12 @@ mod tests {
             "",
             "",
             "",
-            crate::IdentityRole::Teacher,
+            IdentityRole::Teacher,
             &[],
         );
 
         assert_eq!(user.student_id, "29990001");
-        assert_eq!(user.role, crate::IdentityRole::Teacher);
+        assert_eq!(user.role, IdentityRole::Teacher);
         assert_eq!(
             client.last_password, None,
             "目标账号无存储密码时必须清空上一账号残留的 last_password"
@@ -1599,7 +1599,7 @@ mod tests {
             "",
             "",
             "",
-            crate::IdentityRole::Student,
+            IdentityRole::Student,
             &[],
         );
 

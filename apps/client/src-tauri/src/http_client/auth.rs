@@ -616,7 +616,7 @@ impl HbutClient {
         let identity = self.resolve_jwxt_identity(&landing_html).await?;
         let role = identity
             .as_ref()
-            .map(|i| crate::IdentityRole::from_jwxt_role_id(&i.role_id))
+            .map(|i| IdentityRole::from_jwxt_role_id(&i.role_id))
             .unwrap_or_default();
         if role.is_teacher() {
             let identity = identity.expect("教师身份必然带有身份信息");
@@ -628,7 +628,7 @@ impl HbutClient {
             return Ok(UserInfo {
                 student_id: identity.account_id,
                 student_name: identity.name,
-                role: crate::IdentityRole::Teacher,
+                role: IdentityRole::Teacher,
                 ..Default::default()
             });
         }

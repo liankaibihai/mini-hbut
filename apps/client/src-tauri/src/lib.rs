@@ -16,6 +16,7 @@ pub mod db;
 pub mod debug_bridge;
 // #809：Windows dev 深链注册守卫（dev 不再劫持 HKCU minihbut 协议关联）。
 pub mod deep_link_register;
+pub mod domain;
 pub mod grade;
 pub mod http_client;
 #[cfg(feature = "bridge")]
@@ -34,6 +35,8 @@ pub mod school_verify;
 pub mod transport;
 pub mod utils;
 
+pub use domain::academic::{CalendarEvent, Classroom, Exam, Ranking, ScheduleCourse};
+pub use domain::auth::{IdentityRole, LoginPageInfo, UserInfo};
 pub use grade::domain::Grade;
 
 use app_state::AppState;
@@ -52,10 +55,9 @@ use modules::sports_venue::*;
 use modules::usage_stats::commands as usage_stats_cmd;
 
 // DTO / 传输辅助 re-export：保持 crate::Xxx 路径可解析（modules/* 与 http_server 引用）
-pub use transport::tauri::academic::{CalendarEvent, Classroom, Exam, Ranking};
 pub use transport::tauri::auth::{
     ChaoxingLoginContext, ChaoxingLoginResult, ChaoxingQrInitResponse, ChaoxingQrStatusResponse,
-    IdentityRole, LoginPageInfo, PortalQrInitResponse, PortalQrStatusResponse, UserInfo,
+    PortalQrInitResponse, PortalQrStatusResponse,
 };
 pub use transport::tauri::chaoxing::{
     ChaoxingClassDownloadRequest, ChaoxingClassInviteRequest, ChaoxingClassResourceAccessRequest,
@@ -83,7 +85,7 @@ pub use transport::tauri::course_selection::{
 pub use transport::tauri::qxzkb::QxzkbQuery;
 pub use transport::tauri::schedule::{
     AddCustomScheduleCourseRequest, AddScheduleEventRequest, DeleteCustomScheduleCourseRequest,
-    ReplaceScheduleEventsRequest, ScheduleCourse, ScheduleExportEvent, ScheduleExportRequest,
+    ReplaceScheduleEventsRequest, ScheduleExportEvent, ScheduleExportRequest,
     SyncScheduleEventInput, UpdateCustomScheduleCourseRequest, UpdateScheduleEventRequest,
 };
 pub(crate) use transport::tauri::system::open_external_url_impl;
