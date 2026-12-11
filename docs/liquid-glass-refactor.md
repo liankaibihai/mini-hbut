@@ -28,6 +28,16 @@ node apps/client/scripts/bench_schedule_visibility.mjs f11792f5
 node apps/client/scripts/bench_global_schedule.mjs
 ```
 
+## 登录等待与页面解析
+
+Liquid Glass 基线继承了门户登录失去响应后恢复操作、登录成功后异步同步成绩的改动。学习通修复在分支建立后合入上游，现已同步到本重构分支。[门户登录 #934](https://github.com/superdaobo/mini-hbut/pull/934) · [学习通登录 #1462](https://github.com/superdaobo/mini-hbut/pull/1462)
+
+维护者曾观察到学习通主站认证约 0.2 秒，随后建立学校教务会话要 5–9 秒，异常时可达 60 秒。补丁给单次教务换票请求设置了 12 秒上限。账号资料、教务换票和必要的资料补查仍有先后顺序，整段登录耗时需要分别测量。[当时的排查记录 #1461](https://github.com/superdaobo/mini-hbut/issues/1461)
+
+客户端诊断日志中，`ChaoxingLogin` 按阶段记录等待客户端、查询账号资料、建立教务会话和实际发生的教务资料补查，单位为毫秒。`ChaoxingProfile` 在账号页面完整读入后单独记录解析耗时，单位为微秒，已包含在查询账号资料的总耗时中。比较时避免将嵌套计时重复相加。
+
+Linux x86-64 的优化构建使用约 10 KiB 的合成 HTML 和项目中的多单位账号样本。每种输入预热 20 次，测量 300 次，重复两轮。仅解析学习通账号页的两轮中位数为 0.15–0.21 毫秒。手机端的端到端耗时需用真机日志记录。
+
 ## 验收边界
 
 前端可执行 `npm run typecheck`、`npm run build` 和 `npm run test:ci`。Rust 工作区可执行 `cargo test --locked -p hbut-domain` 和 `cargo check --locked --lib`。原生后台的签名样本需在 Swift 和 Kotlin 两端同时验证。
