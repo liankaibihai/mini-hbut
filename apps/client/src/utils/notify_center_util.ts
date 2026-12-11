@@ -5,6 +5,7 @@
 import { LONG_TTL, getCachedData } from './api.js'
 import { compareSemesterDesc } from './semester.js'
 import { useAppSettings } from './app_settings'
+import { parseLocalIsoDate } from '../features/schedule/utils/weeks'
 
 const RAW_API_BASE = import.meta.env.VITE_API_BASE || '/api'
 export const DEFAULT_CHANNEL_ID = 'hbut-default'
@@ -103,7 +104,8 @@ export const parseDay = (value: unknown): Date | null => {
   if (!text) return null
   const normalized = text.replace(/\./g, '-').replace(/\//g, '-')
   const dateOnly = normalized.includes('T') ? normalized.split('T')[0] : normalized
-  const date = new Date(dateOnly)
+  // 标准日历日期按本地零点解析，避免负时区将考试算在前一天。
+  const date = parseLocalIsoDate(dateOnly) ?? new Date(dateOnly)
   if (Number.isNaN(date.getTime())) return null
   date.setHours(0, 0, 0, 0)
   return date
